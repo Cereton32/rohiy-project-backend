@@ -9,7 +9,12 @@ dotenv.config();
 
 export const app = express();
 
-// ✅ FULL OPEN CORS (this already handles OPTIONS)
+/* ================== BODY SIZE LIMIT ================== */
+// MUST be before routes
+app.use(express.json({ limit: "50mb" }));
+app.use(express.urlencoded({ extended: true, limit: "50mb" }));
+
+/* ================== CORS ================== */
 app.use(
   cors({
     origin: "*",
@@ -18,25 +23,18 @@ app.use(
   })
 );
 
-app.use(express.json());
-
-/**
- * ✅ HEALTH CHECK – CRM BACKEND STATUS
- * No auth, no DB dependency
- */
+/* ================== HEALTH CHECK ================== */
 app.get("/health", (req, res) => {
   res.status(200).json({
     success: true,
-    message: "CRM backend is working",
-    service: "crm-backend",
-    status: "OK",
+    message: "CRM backend is running",
     uptime: process.uptime(),
-    timestamp: new Date().toISOString(),
   });
 });
 
+/* ================== ROUTES ================== */
 app.use("/api/v1/auth", authRouter);
 app.use("/api/v1/leads", leadRouter);
 
-// ❗ MUST BE LAST
+/* ================== ERROR HANDLER ================== */
 app.use(errorMiddleware);
